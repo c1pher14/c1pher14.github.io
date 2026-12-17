@@ -1,8 +1,8 @@
-# Westin Kropf — Dev Portfolio
+# C1PHER_14 — Dev Portfolio
 
 Personal developer portfolio for Westin Kropf, a self-taught developer based in Grand Junction, Colorado.
 
-**Live site:** https://cryptocode14.github.io/
+**Live site:** https://c1pher14.github.io/
 
 ## What I do
 
@@ -14,15 +14,10 @@ I work as an estimator and run IT and automation at Grand Valley Garage Doors, a
 - **ServiceTitan Bridge + Gus** — Estimating automation and AI front desk for Grand Valley Garage Doors.
 - **Muse2Telegram** — Telegram bot bridge with auto-reply, DMs and groups. Python.
 - **Personality Builder + Personal Voice Builder** — AI skills live on Agensi at $19 each.
-- **G-Force — Performance Pay App** — Performance pay tracker for service technicians, with ServiceTitan imports and payroll PDF export. Next.js, React, Firebase.
+- **G-Force Gauge** — Flutter speedometer with live G-force readings.
 
 ## Links
 
-- Portfolio: https://cryptocode14.github.io/
-- GitHub: https://github.com/CryptoCode14
-- LinkedIn: https://www.linkedin.com/in/westin-kropf
-- Email: pizza122202@gmail.com
-
-## About this site
-
-Static site, hosted free on GitHub Pages. No build step, just `index.html`.
+- GitHub: https://github.com/c1pher14
+- LinkedIn: https://www.linkedin.com/in/westin-kropf-4a7a5b1b0
+- Email: westin.kropf@gmail.com
