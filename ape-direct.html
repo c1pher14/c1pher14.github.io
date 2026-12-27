@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ape Direct</title>
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.apinex.bond; img-src data:; base-uri 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0d1117;--card:#161b22;--bd:#30363d;--acc:#f0883e;--txt:#e6edf3;--mut:#8b949e}
+body{margin:0 auto;max-width:900px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:12px;background:var(--bg);color:var(--txt);
+padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
+font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+h1{margin:0;font-size:20px;letter-spacing:.01em}
+.tagline{margin:2px 0 6px;color:var(--mut);font-size:13px}
+#status{font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px}
+.card h2{margin:0 0 8px;font-size:15px}
+.card h3{margin:14px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+ol{margin:0;padding-left:20px}
+li{margin:6px 0}
+a{color:var(--acc)}
+.privacy-note{margin:10px 0 0;color:var(--mut);font-size:12px;line-height:1.4}
+details summary{cursor:pointer;font-weight:700;padding:6px 0;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"\25B8\0020"}
+details[open] summary::before{content:"\25BE\0020"}
+label{display:block;margin:10px 0 4px;font-size:12px;color:var(--mut)}
+input,select,textarea,button{font-family:inherit;font-size:16px}
+input:not([type=checkbox]):not([type=range]):not([type=file]),select,textarea{width:100%;min-height:44px;padding:10px 12px;background:#0d1117;color:var(--txt);border:1px solid var(--bd);border-radius:10px}
+textarea{resize:vertical;line-height:1.4}
+input[type=range]{width:100%;margin:0;padding:0;background:none;border:0;accent-color:var(--acc);min-height:40px}
+input[type=checkbox]{flex:0 0 auto;width:22px;height:22px;margin:0;accent-color:var(--acc)}
+button{min-height:44px;padding:10px 14px;background:#21262d;color:var(--txt);border:1px solid var(--bd);border-radius:10px;cursor:pointer}
+button:active{opacity:.72}
+button.primary{background:var(--acc);border-color:var(--acc);color:#0d1117;font-weight:700}
+button.danger{border-color:#f85149;color:#f85149}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.row input:not([type=checkbox]):not([type=range]):not([type=file]){flex:1 1 160px;width:auto}
+.check{display:flex;flex-direction:row;gap:10px;align-items:flex-start;margin:12px 0 0;color:var(--txt);font-size:13px}
+.check small{display:block;margin-top:4px;color:var(--mut);font-size:11px;line-height:1.35}
+#keyStatus{color:var(--mut);font-size:12px}
+.model-item{display:flex;flex-direction:row;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #21262d}
+.model-item label{margin:0;color:var(--txt);font-size:14px}
+#modelList{max-height:210px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tab{width:100%;padding:8px 6px;font-size:14px}
+.tab.active{background:var(--acc);border-color:var(--acc);color:#0d1117;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.bar label{margin:0 0 4px}
+.bar select{flex:1 1 150px;width:auto}
+#chatThread{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;background:rgba(240,136,62,.16);border:1px solid rgba(240,136,62,.5)}
+.msg.assistant{align-self:flex-start;background:var(--card);border:1px solid var(--bd)}
+#panels{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){#panels{grid-template-columns:1fr 1fr}}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.p-title{font-weight:700;font-size:13px}
+.p-status{color:var(--mut);font-size:11px}
+.p-body{min-height:40px;white-space:pre-wrap;word-break:break-word;line-height:1.5;font-size:14px}
+.p-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.p-actions button{min-height:34px;padding:6px 10px;font-size:12px}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #21262d;padding:9px 0}
+.history-item span{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item button{min-height:36px;padding:6px 10px;font-size:12px}
+.file-label{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;margin:0;background:#21262d;color:var(--txt);border:1px solid var(--bd);border-radius:10px;font-size:14px;font-weight:400;cursor:pointer}
+#promptBar{position:sticky;bottom:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:10px;padding-bottom:calc(env(safe-area-inset-bottom) + 10px);
+background:rgba(13,17,23,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--bd)}
+#promptBar textarea{flex:1 1 auto;min-height:48px}
+.prompt-btns{display:flex;gap:8px;justify-content:flex-end}
+.prompt-btns button{min-width:44px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="top">
+<h1>Ape Direct</h1>
+<p class="tagline">Straight to the models. Nothing in between.</p>
+<div id="status" aria-live="polite">Ready.</div>
+</header>
+
+<div id="firstRun" class="card">
+<h2>First time? Three steps.</h2>
+<ol>
+<li>Get your key at <a href="https://apinex.bond" target="_blank" rel="noopener">apinex.bond</a></li>
+<li>Paste it in Settings below.</li>
+<li>Pick your models, type, send.</li>
+</ol>
+<p class="privacy-note">Your prompts go straight from this phone to Apinex. Nothing is sent to Muse or stored anywhere else. History lives only in this browser.</p>
+</div>
+
+<details id="settings" class="card">
+<summary>Settings</summary>
+<label for="keyInput">API key</label>
+<input id="keyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-apx-...">
+<label class="check"><input id="rememberKey" type="checkbox"><span>Remember key on this device<small>Unchecked: key is forgotten when this tab closes. Checked: anyone with your unlocked phone could read it.</small></span></label>
+<div class="row" style="margin-top:10px"><button id="testKeyBtn">Test key</button><span id="keyStatus"></span></div>
+<h3>Models</h3>
+<div id="modelList"></div>
+<div class="row"><input id="customModel" type="text" autocapitalize="off" spellcheck="false" placeholder="custom model id, e.g. free/..."><button id="addModelBtn">Add</button></div>
+<div class="row" style="margin-top:10px"><button id="refreshModelsBtn">Refresh model list from Apinex</button></div>
+<label for="sysPrompt">System prompt (optional)</label>
+<textarea id="sysPrompt" rows="2"></textarea>
+<label for="temp">Temperature <span id="tempVal">0.3</span></label>
+<input id="temp" type="range" min="0" max="1" step="0.1" value="0.3">
+<label for="maxTokens">Max tokens</label>
+<input id="maxTokens" type="number" value="4000" min="100" max="32000">
+<label class="check"><input id="autoSpeak" type="checkbox"><span>Read answers aloud automatically</span></label>
+</details>
+
+<nav class="tabs">
+<button class="tab" data-mode="single">Single</button>
+<button class="tab active" data-mode="all">All at once</button>
+<button class="tab" data-mode="collab">Collab</button>
+</nav>
+
+<div id="singleBar" class="bar hidden">
+<label for="singleModel">Model</label>
+<select id="singleModel"></select>
+<button id="newChatBtn">New chat</button>
+</div>
+
+<main id="chatThread" class="hidden"></main>
+<main id="panels"></main>
+
+<div id="collabBar" class="bar hidden">
+<button id="round2Btn">Round 2: critique + revise</button>
+<label for="synthModel">Synthesize with</label>
+<select id="synthModel"></select>
+<button id="synthBtn">Synthesize</button>
+</div>
+
+<div id="historyBar" class="bar">
+<button id="historyBtn">History</button>
+</div>
+
+<section id="historyPanel" class="card hidden">
+<h3>Saved on this device</h3>
+<div id="historyList"></div>
+<div class="row">
+<button id="exportBtn">Export JSON</button>
+<label class="file-label">Import JSON<input id="importFile" type="file" accept="application/json" hidden></label>
+<button id="clearAllBtn" class="danger">Clear all data</button>
+</div>
+</section>
+
+<footer id="promptBar">
+<textarea id="prompt" rows="2" placeholder="Ask the models..."></textarea>
+<div class="prompt-btns">
+<button id="micBtn" aria-label="Dictate">🎙</button>
+<button id="speakStopBtn" class="hidden">Stop voice</button>
+<button id="stopBtn" class="hidden">Stop</button>
+<button id="sendBtn" class="primary">Send</button>
+</div>
+</footer>
+
+<script>
+const API = 'https://api.apinex.bond/v1';
+const DEFAULT_MODELS = [
+  { id: 'free/deepseek-v4-pro-0813', label: 'DeepSeek V4 Pro', checked: true },
+  { id: 'free/glm-5.3', label: 'GLM 5.3', checked: true },
+  { id: 'free/muse-spark-1.3', label: 'Muse Spark 1.3', checked: true },
+  { id: 'free/kimi-k3', label: 'Kimi K3', checked: true },
+  { id: 'free/deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash', checked: false },
+  { id: 'free/glm-5.3-flash', label: 'GLM 5.3 Flash', checked: false },
+  { id: 'free/claude-sonnet-4.6', label: 'Claude Sonnet 4.6', checked: false },
+  { id: 'free/claude-opus-4.6', label: 'Claude Opus 4.6', checked: false },
+  { id: 'free/gpt-6-luna', label: 'GPT-6 Luna', checked: false },
+  { id: 'free/gemini-3.8-flash', label: 'Gemini 3.8 Flash', checked: false },
+  { id: 'free/qwen-3.8-max', label: 'Qwen 3.8 Max', checked: false },
+  { id: 'free/minimax-m3', label: 'MiniMax M3', checked: false }
+];
+let state = {
+  mode: 'all',
+  models: JSON.parse(JSON.stringify(DEFAULT_MODELS)),
+  key: '',
+  sessions: [],
+  chat: [],
+  current: null,
+  controllers: new Map(),
+  busy: false
+};
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function setStatus(msg) {
+  const s = $('status');
+  if (s) s.textContent = msg;
+}
+function storeGet(storage, key) {
+  try { return storage.getItem(key); } catch (e) { return null; }
+}
+function storeSet(storage, key, value) {
+  try { storage.setItem(key, value); } catch (e) {}
+}
+function storeDel(storage, key) {
+  try { storage.removeItem(key); } catch (e) {}
+}
+function loadSettings() {
+  let key = storeGet(localStorage, 'apeDirect.key');
+  const fromLocal = key !== null;
+  if (!fromLocal) key = storeGet(sessionStorage, 'apeDirect.key');
+  state.key = key || '';
+  const ki = $('keyInput');
+  if (ki) ki.value = state.key;
+  const rk = $('rememberKey');
+  if (rk) rk.checked = fromLocal;
+  const s = storeGet(localStorage, 'apeDirect.settings');
+  if (s) {
+    try {
+      const j = JSON.parse(s);
+      if (j.models) state.models = j.models.map(m => ({ id: m.id, label: m.label, checked: !!m.checked }));
+      const sp = $('sysPrompt');
+      if (sp && j.sysPrompt !== undefined) sp.value = j.sysPrompt;
+      const t = $('temp');
+      if (t && j.temp !== undefined) t.value = j.temp;
+      const tv = $('tempVal');
+      if (tv) tv.textContent = t ? t.value : '';
+      const mt = $('maxTokens');
+      if (mt && j.maxTokens !== undefined) mt.value = j.maxTokens;
+      const as = $('autoSpeak');
+      if (as && j.autoSpeak !== undefined) as.checked = j.autoSpeak;
+    } catch (e) {}
+  }
+  const fr = $('firstRun');
+  if (fr) fr.style.display = state.key ? 'none' : '';
+  renderModels();
+}
+function saveSettings() {
+  if (state.key) {
+    const rk = $('rememberKey');
+    if (rk && rk.checked) {
+      storeSet(localStorage, 'apeDirect.key', state.key);
+      storeDel(sessionStorage, 'apeDirect.key');
+    } else {
+      storeSet(sessionStorage, 'apeDirect.key', state.key);
+      storeDel(localStorage, 'apeDirect.key');
+    }
+  } else {
+    storeDel(localStorage, 'apeDirect.key');
+    storeDel(sessionStorage, 'apeDirect.key');
+  }
+  const settings = {
+    models: state.models,
+    sysPrompt: $('sysPrompt') ? $('sysPrompt').value : '',
+    temp: $('temp') ? $('temp').value : '',
+    maxTokens: $('maxTokens') ? $('maxTokens').value : '',
+    autoSpeak: $('autoSpeak') ? $('autoSpeak').checked : false
+  };
+  storeSet(localStorage, 'apeDirect.settings', JSON.stringify(settings));
+  const fr = $('firstRun');
+  if (fr) fr.style.display = state.key ? 'none' : '';
+}
+function loadSessions() {
+  const s = storeGet(localStorage, 'apeDirect.sessions');
+  state.sessions = s ? (() => { try { return JSON.parse(s); } catch (e) { return []; } })() : [];
+}
+function saveSessions() {
+  state.sessions.sort((a, b) => (b.time || 0) - (a.time || 0));
+  if (state.sessions.length > 100) state.sessions.length = 100;
+  storeSet(localStorage, 'apeDirect.sessions', JSON.stringify(state.sessions));
+}
+function renderModels() {
+  const list = $('modelList');
+  if (!list) return;
+  list.textContent = '';
+  state.models.forEach((m, i) => {
+    const lab = el('label', 'model-item');
+    const cb = el('input');
+    cb.type = 'checkbox';
+    cb.checked = !!m.checked;
+    cb.onchange = () => {
+      state.models[i].checked = cb.checked;
+      saveSettings();
+      renderModelSelects();
+    };
+    const span = el('span', '', m.label);
+    const sm = el('small', 'muted', m.id);
+    lab.appendChild(cb);
+    lab.appendChild(span);
+    lab.appendChild(sm);
+    list.appendChild(lab);
+  });
+  renderModelSelects();
+}
+function renderModelSelects() {
+  const checked = checkedModels();
+  const targets = checked.length ? checked : state.models;
+  ['singleModel', 'synthModel'].forEach(id => {
+    const sel = $(id);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.textContent = '';
+    targets.forEach(m => {
+      const o = document.createElement('option');
+      o.value = m.id;
+      o.textContent = m.label;
+      sel.appendChild(o);
+    });
+    if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+  });
+}
+function checkedModels() {
+  return state.models.filter(m => m.checked);
+}
+function modelLabel(id) {
+  const m = state.models.find(x => x.id === id);
+  return m ? m.label : id;
+}
+function friendlyError(status, bodyText) {
+  let msg;
+  if (status === 401) msg = 'Bad or missing API key. Check the key in Settings.';
+  else if (status === 402) msg = 'Apinex says check-in or subscription needed. Do the daily check-in at apinex.bond, or pick another model.';
+  else if (status === 429) msg = 'Rate limited by Apinex. Wait a bit, then retry.';
+  else if (!status) msg = 'Network problem. Check your connection.';
+  else msg = 'Apinex error ' + status;
+  if (bodyText) {
+    const excerpt = String(bodyText).trim().slice(0, 120);
+    if (excerpt) msg += ' ' + excerpt;
+  }
+  return msg;
+}
+async function streamChat(model, messages, onToken, signal) {
+  const body = {
+    model,
+    messages,
+    stream: true,
+    temperature: parseFloat($('temp').value),
+    max_tokens: parseInt($('maxTokens').value) || 4000
+  };
+  const res = await fetch(API + '/chat/completions', {
+    method: 'POST',
+    headers: {
+      Authorization: 'Bearer ' + state.key,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(body),
+    signal
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    const err = new Error(friendlyError(res.status, text));
+    err.status = res.status;
+    throw err;
+  }
+  let fullText = '';
+  const ct = res.headers.get('content-type') || '';
+  if (ct.includes('text/event-stream')) {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split('\n');
+      buffer = parts.pop();
+      for (const line of parts) {
+        if (!line.startsWith('data:')) continue;
+        const data = line.slice(5).trim();
+        if (data === '[DONE]') continue;
+        try {
+          const obj = JSON.parse(data);
+          const delta = obj.choices && obj.choices[0] && (obj.choices[0].delta || obj.choices[0].message);
+          if (delta && delta.content !== undefined) {
+            fullText += delta.content;
+            if (onToken) onToken(fullText);
+          }
+        } catch (e) {}
+      }
+    }
+  } else {
+    const obj = await res.json();
+    fullText = obj.choices && obj.choices[0] ? (obj.choices[0].message.content || '') : '';
+  }
+  return fullText;
+}
+function makePanel(title) {
+  const root = el('div', 'panel');
+  const head = el('div', 'panel-head');
+  const pTitle = el('span', 'p-title', title);
+  const pStatus = el('span', 'p-status', 'Waiting');
+  head.appendChild(pTitle);
+  head.appendChild(pStatus);
+  const body = el('div', 'p-body');
+  const actions = el('div', 'p-actions');
+  const copyBtn = el('button', '', 'Copy');
+  const speakBtn = el('button', '', 'Speak');
+  const retryBtn = el('button', '', 'Retry');
+  retryBtn.style.display = 'none';
+  actions.appendChild(copyBtn);
+  actions.appendChild(speakBtn);
+  actions.appendChild(retryBtn);
+  root.appendChild(head);
+  root.appendChild(body);
+  root.appendChild(actions);
+  $('panels').appendChild(root);
+  const panel = { root, body, statusEl: pStatus, retryBtn, text: '', onRetry: null };
+  copyBtn.onclick = () => copyText(panel.text).then(() => { pStatus.textContent = 'Copied'; });
+  speakBtn.onclick = () => speak(panel.text);
+  retryBtn.onclick = () => { if (panel.onRetry) panel.onRetry(); };
+  return panel;
+}
+async function runPanel(panel, model, messages) {
+  panel.statusEl.textContent = 'Sending...';
+  panel.body.textContent = '';
+  panel.text = '';
+  const controller = new AbortController();
+  const ctrlKey = model.id + Math.random();
+  state.controllers.set(ctrlKey, controller);
+  let start = Date.now();
+  let timer = setInterval(() => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    panel.statusEl.textContent = 'Streaming... ' + s + 's';
+  }, 1000);
+  try {
+    const text = await streamChat(model.id, messages, (full) => {
+      panel.text = full;
+      panel.body.textContent = full;
+    }, controller.signal);
+    clearInterval(timer);
+    panel.statusEl.textContent = 'Done in ' + Math.floor((Date.now() - start) / 1000) + 's';
+    if ($('autoSpeak') && $('autoSpeak').checked) speak(text);
+    return text;
+  } catch (e) {
+    clearInterval(timer);
+    if (e.name === 'AbortError') {
+      panel.statusEl.textContent = 'Stopped';
+      throw e;
+    }
+    panel.statusEl.textContent = 'Error';
+    if (!panel.text) {
+      panel.text = e.message;
+      panel.body.textContent = e.message;
+    }
+    panel.retryBtn.style.display = '';
+    throw e;
+  } finally {
+    state.controllers.delete(ctrlKey);
+  }
+}
+function speak(text) {
+  if (!window.speechSynthesis) {
+    setStatus('Speech synthesis not available.');
+    return;
+  }
+  stopSpeaking();
+  const btn = $('speakStopBtn');
+  if (btn) btn.classList.remove('hidden');
+  const chunks = [];
+  let cur = '';
+  const sentences = text.split(/([.!?]+)/);
+  for (let i = 0; i < sentences.length; i++) {
+    const part = sentences[i] || '';
+    if ((cur + part).length <= 180) {
+      cur += part;
+    } else {
+      if (cur) chunks.push(cur);
+      cur = part;
+    }
+  }
+  if (cur) chunks.push(cur);
+  let idx = 0;
+  function next() {
+    if (idx >= chunks.length) {
+      if (btn) btn.classList.add('hidden');
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(chunks[idx]);
+    u.onend = () => { idx++; next(); };
+    window.speechSynthesis.speak(u);
+  }
+  next();
+}
+function stopSpeaking() {
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  const btn = $('speakStopBtn');
+  if (btn) btn.classList.add('hidden');
+}
+function copyText(text) {
+  return navigator.clipboard.writeText(text).then(() => {
+    const s = $('status');
+    if (s) s.textContent = 'Copied';
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const s = $('status');
+    if (s) s.textContent = 'Copied';
+  });
+}
+async function testKey() {
+  try {
+    const res = await fetch(API + '/models', {
+      headers: { Authorization: 'Bearer ' + state.key }
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      const msg = friendlyError(res.status, text);
+      $('keyStatus').textContent = msg;
+      setStatus(msg);
+      return;
+    }
+    const obj = await res.json();
+    const n = obj.data ? obj.data.length : 0;
+    $('keyStatus').textContent = 'Key works. ' + n + ' models available.';
+    setStatus('Key works. ' + n + ' models available.');
+  } catch (e) {
+    const msg = friendlyError(0, '');
+    $('keyStatus').textContent = msg;
+    setStatus(msg);
+  }
+}
+async function refreshModels() {
+  try {
+    const res = await fetch(API + '/models', {
+      headers: { Authorization: 'Bearer ' + state.key }
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      setStatus(friendlyError(res.status, text));
+      return;
+    }
+    const obj = await res.json();
+    const ids = (obj.data || []).map(d => d.id).filter(id => id.startsWith('free/'));
+    const existing = new Set(state.models.map(m => m.id));
+    ids.forEach(id => {
+      if (!existing.has(id)) {
+        state.models.push({ id, label: id.replace('free/', ''), checked: false });
+        existing.add(id);
+      }
+    });
+    renderModels();
+    saveSettings();
+    setStatus('Loaded ' + ids.length + ' models.');
+  } catch (e) {
+    setStatus(friendlyError(0, ''));
+  }
+}
+function addCustomModel() {
+  const input = $('customModel');
+  const id = (input ? input.value : '').trim();
+  if (!id) { setStatus('Enter a model id.'); return; }
+  if (state.models.some(m => m.id === id)) { setStatus('Model already exists.'); return; }
+  state.models.push({ id, label: id, checked: true });
+  if (input) input.value = '';
+  renderModels();
+  saveSettings();
+}
+function buildMessages(userText, extraSystem) {
+  const msgs = [];
+  const sys = $('sysPrompt') ? $('sysPrompt').value : '';
+  let combined = sys;
+  if (extraSystem) combined = combined ? combined + '\n' + extraSystem : extraSystem;
+  if (combined) msgs.push({ role: 'system', content: combined });
+  msgs.push({ role: 'user', content: userText });
+  return msgs;
+}
+testKeyBtn.onclick = testKey;
+refreshModelsBtn.onclick = refreshModels;
+addModelBtn.onclick = addCustomModel;
+['keyInput', 'rememberKey', 'sysPrompt', 'temp', 'maxTokens', 'autoSpeak'].forEach(id => {
+  const el = $(id);
+  if (el) el[id === 'keyInput' ? 'oninput' : 'onchange'] = () => {
+    if (id === 'keyInput') state.key = el.value.trim();
+    if (id === 'temp') {
+      const tv = $('tempVal');
+      if (tv) tv.textContent = el.value;
+    }
+    saveSettings();
+  };
+});
+
+const promptEl = $('prompt');
+const panelsEl = $('panels');
+const sendBtnEl = $('sendBtn');
+const stopBtnEl = $('stopBtn');
+const singleBarEl = $('singleBar');
+const chatThreadEl = $('chatThread');
+const collabBarEl = $('collabBar');
+const singleModelEl = $('singleModel');
+const newChatBtnEl = $('newChatBtn');
+const round2BtnEl = $('round2Btn');
+const synthModelEl = $('synthModel');
+const synthBtnEl = $('synthBtn');
+const historyBtnEl = $('historyBtn');
+const historyPanelEl = $('historyPanel');
+const historyListEl = $('historyList');
+const exportBtnEl = $('exportBtn');
+const importFileEl = $('importFile');
+const clearAllBtnEl = $('clearAllBtn');
+const micBtnEl = $('micBtn');
+const speakStopBtnEl = $('speakStopBtn');
+const sysPromptEl = $('sysPrompt');
+const settingsEl = $('settings');
+const micLabel = micBtnEl ? micBtnEl.textContent : 'Mic';
+
+function on(node, ev, fn) { if (node) node.addEventListener(ev, fn); }
+
+function clearPanels() {
+  while (panelsEl.firstChild) panelsEl.removeChild(panelsEl.firstChild);
+}
+
+function updateActionButtons() {
+  const has = !!(state.current && state.current.answers && state.current.answers.length);
+  if (round2BtnEl) round2BtnEl.disabled = state.busy || !has;
+  if (synthBtnEl) synthBtnEl.disabled = state.busy || !has;
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.classList.toggle('active', t.dataset.mode === mode);
+  });
+  const single = mode === 'single';
+  singleBarEl.classList.toggle('hidden', !single);
+  chatThreadEl.classList.toggle('hidden', !single);
+  panelsEl.classList.toggle('hidden', single);
+  const has = !!(state.current && state.current.answers && state.current.answers.length);
+  collabBarEl.classList.toggle('hidden', !(mode === 'collab' && has));
+  updateActionButtons();
+  if (single) setStatus('Single chat with ' + modelLabel(singleModelEl.value) + '.');
+  else if (mode === 'all') setStatus('All at once: every checked model answers in parallel.');
+  else setStatus('Collab: models answer, then critique each other and synthesize.');
+}
+
+function requireReady() {
+  if (!state.key) {
+    setStatus('Paste your Apinex key in Settings first.');
+    if (settingsEl) settingsEl.open = true;
+    return false;
+  }
+  if (state.mode !== 'single' && checkedModels().length === 0) {
+    setStatus('Check at least one model in Settings.');
+    return false;
+  }
+  return true;
+}
+
+function setBusy(b) {
+  state.busy = b;
+  sendBtnEl.disabled = b;
+  stopBtnEl.classList.toggle('hidden', !b);
+  sendBtnEl.textContent = b ? 'Sending...' : 'Send';
+  updateActionButtons();
+}
+
+function autoGrow() {
+  promptEl.style.height = 'auto';
+  promptEl.style.height = Math.min(promptEl.scrollHeight, 160) + 'px';
+}
+
+async function send() {
+  if (state.busy) return;
+  const text = promptEl.value.trim();
+  if (!text) { setStatus('Type a message first.'); return; }
+  if (!requireReady()) return;
+  promptEl.value = '';
+  autoGrow();
+  setBusy(true);
+  try {
+    if (state.mode === 'single') await sendSingle(text);
+    else await sendPanels(text, state.mode);
+  } catch (e) {
+    setStatus('Something went wrong: ' + (e && e.message ? e.message : String(e)));
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function sendSingle(text) {
+  chatThreadEl.appendChild(el('div', 'msg user', text));
+  state.chat.push({ role: 'user', content: text });
+  const bubble = el('div', 'msg assistant', '');
+  chatThreadEl.appendChild(bubble);
+  const sys = sysPromptEl.value.trim();
+  const messages = (sys ? [{ role: 'system', content: sys }] : []).concat(state.chat);
+  const ctrl = new AbortController();
+  const key = 'single-' + Date.now();
+  state.controllers.set(key, ctrl);
+  try {
+    const full = await streamChat(singleModelEl.value, messages, function (t) {
+      bubble.textContent = t;
+    }, ctrl.signal);
+    const finalText = full || bubble.textContent || '';
+    bubble.textContent = finalText;
+    state.chat.push({ role: 'assistant', content: finalText });
+    setStatus('Answered by ' + modelLabel(singleModelEl.value) + '.');
+  } catch (e) {
+    bubble.textContent = (e && e.message) ? e.message : 'Request failed.';
+    setStatus('Request failed.');
+  } finally {
+    state.controllers.delete(key);
+  }
+}
+
+async function sendPanels(text, mode) {
+  clearPanels();
+  const models = checkedModels();
+  const entries = models.map(function (m) {
+    return { model: m.id, label: m.label, text: '', error: null };
+  });
+  state.current = { mode: mode, time: Date.now(), prompt: text, answers: entries, round2: [], synthesis: null };
+  collabBarEl.classList.toggle('hidden', mode !== 'collab');
+  updateActionButtons();
+  const messages = buildMessages(text);
+  let done = 0;
+  setStatus('Asking ' + models.length + ' models...');
+  const tasks = models.map(function (m, i) {
+    const panel = makePanel(m.label);
+    panelsEl.appendChild(panel.root);
+    panel.onRetry = async function () {
+      setBusy(true);
+      try {
+        const t = await runPanel(panel, m, buildMessages(text));
+        entries[i].text = t;
+        entries[i].error = null;
+      } catch (e) {
+        entries[i].text = '';
+        entries[i].error = (e && e.message) ? e.message : 'Failed';
+      } finally {
+        saveSession();
+        setBusy(false);
+      }
+    };
+    return runPanel(panel, m, messages).then(function (t) {
+      entries[i].text = t;
+      entries[i].error = null;
+      done++;
+      setStatus('Answered ' + done + ' of ' + models.length + '...');
+      return t;
+    }, function (e) {
+      entries[i].text = '';
+      entries[i].error = (e && e.message) ? e.message : 'Failed';
+      done++;
+      setStatus('Answered ' + done + ' of ' + models.length + '...');
+      return null;
+    });
+  });
+  await Promise.allSettled(tasks);
+  const ok = entries.filter(function (a) { return a.text; }).length;
+  setStatus('Done: ' + ok + ' of ' + entries.length + ' answered.');
+  if (mode === 'collab') collabBarEl.classList.remove('hidden');
+  updateActionButtons();
+  saveSession();
+}
+
+async function round2() {
+  if (state.busy) return;
+  const cur = state.current;
+  if (!cur || !cur.answers || !cur.answers.length) { setStatus('Run a collab round first.'); return; }
+  const answered = cur.answers.filter(function (a) { return a.text; });
+  if (!answered.length) { setStatus('No answers to critique.'); return; }
+  setBusy(true);
+  try {
+    cur.round2 = answered.map(function (a) {
+      return { model: a.model, label: a.label, text: '', error: null };
+    });
+    const sys = sysPromptEl.value.trim();
+    setStatus('Round 2: models critiquing each other...');
+    const tasks = answered.map(function (a, i) {
+      const panel = makePanel(a.label + ' — round 2');
+      panelsEl.appendChild(panel.root);
+      let content = cur.prompt + '\n\nYour first answer:\n' + a.text;
+      answered.forEach(function (o, j) {
+        if (j !== i) content += '\n\nAnswer from ' + o.label + ':\n' + o.text;
+      });
+      content += '\n\nCritique the other answers, fix any mistakes in yours, and give your revised final answer. Be direct about where you disagree.';
+      const msgs = (sys ? [{ role: 'system', content: sys }] : []).concat([{ role: 'user', content: content }]);
+      return runPanel(panel, { id: a.model, label: a.label }, msgs).then(function (t) {
+        cur.round2[i].text = t;
+        cur.round2[i].error = null;
+      }, function (e) {
+        cur.round2[i].text = '';
+        cur.round2[i].error = (e && e.message) ? e.message : 'Failed';
+      });
+    });
+    await Promise.allSettled(tasks);
+    const ok = cur.round2.filter(function (r) { return r.text; }).length;
+    setStatus('Round 2 done: ' + ok + ' of ' + cur.round2.length + ' revised.');
+    saveSession();
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function synthesize() {
+  if (state.busy) return;
+  const cur = state.current;
+  if (!cur || !cur.answers || !cur.answers.length) { setStatus('Run a round first.'); return; }
+  const id = synthModelEl.value;
+  const label = modelLabel(id);
+  setBusy(true);
+  try {
+    const useRound2 = !!(cur.round2 && cur.round2.some(function (r) { return r.text; }));
+    const latest = useRound2 ? cur.round2 : cur.answers;
+    const sys = sysPromptEl.value.trim();
+    let content = cur.prompt + '\n\n';
+    latest.forEach(function (a) {
+      if (a.text) content += 'Answer from ' + a.label + ':\n' + a.text + '\n\n';
+    });
+    content += 'Combine these into one best answer. Say clearly where the models disagree and which side is stronger. Do not invent facts none of them stated.';
+    const msgs = (sys ? [{ role: 'system', content: sys }] : []).concat([{ role: 'user', content: content }]);
+    const panel = makePanel('Synthesis — ' + label);
+    panelsEl.appendChild(panel.root);
+    cur.synthesis = { model: id, label: label, text: '', error: null };
+    try {
+      const t = await runPanel(panel, { id: id, label: label }, msgs);
+      cur.synthesis.text = t;
+      setStatus('Synthesis ready.');
+    } catch (e) {
+      cur.synthesis.error = (e && e.message) ? e.message : 'Failed';
+      setStatus('Synthesis failed.');
+    }
+    saveSession();
+  } finally {
+    setBusy(false);
+  }
+}
+
+function saveSession() {
+  const cur = state.current;
+  if (!cur) return;
+  if (!state.sessions) state.sessions = [];
+  const i = state.sessions.findIndex(function (s) { return s && s.time === cur.time; });
+  if (i >= 0) state.sessions[i] = cur;
+  else state.sessions.unshift(cur);
+  saveSessions();
+  renderHistory();
+}
+
+function addStaticPanel(title, entry) {
+  const panel = makePanel(title);
+  panelsEl.appendChild(panel.root);
+  panel.body.textContent = entry.text || (entry.error ? 'Error: ' + entry.error : '');
+  if (panel.statusEl) panel.statusEl.textContent = entry.error ? 'Error' : 'Saved';
+  if (panel.retryBtn) panel.retryBtn.classList.add('hidden');
+  return panel;
+}
+
+function openSession(s) {
+  state.current = s;
+  setMode(s.mode === 'single' ? 'all' : s.mode);
+  clearPanels();
+  (s.answers || []).forEach(function (a) { addStaticPanel(a.label, a); });
+  (s.round2 || []).forEach(function (a) { addStaticPanel(a.label + ' — round 2', a); });
+  if (s.synthesis) addStaticPanel('Synthesis — ' + s.synthesis.label, s.synthesis);
+  const has = !!(s.answers && s.answers.length);
+  collabBarEl.classList.toggle('hidden', !(s.mode === 'collab' && has));
+  updateActionButtons();
+  setStatus('Loaded saved session from ' + new Date(s.time || Date.now()).toLocaleString() + '.');
+}
+
+function renderHistory() {
+  while (historyListEl.firstChild) historyListEl.removeChild(historyListEl.firstChild);
+  const list = state.sessions || [];
+  if (!list.length) {
+    historyListEl.appendChild(el('div', 'muted', 'Nothing saved yet.'));
+    return;
+  }
+  list.forEach(function (s) {
+    const item = el('div', 'history-item');
+    const d = new Date(s.time || Date.now());
+    const stamp = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    item.appendChild(el('span', 'history-label', stamp + ' · ' + (s.mode || 'all') + ' · ' + (s.prompt || '').slice(0, 60)));
+    const openBtn = el('button', 'mini', 'Open');
+    openBtn.addEventListener('click', function () { openSession(s); });
+    const delBtn = el('button', 'mini danger', 'Delete');
+    delBtn.addEventListener('click', function () {
+      state.sessions = (state.sessions || []).filter(function (x) { return x !== s; });
+      saveSessions();
+      renderHistory();
+    });
+    item.appendChild(openBtn);
+    item.appendChild(delBtn);
+    historyListEl.appendChild(item);
+  });
+}
+
+on(exportBtnEl, 'click', function () {
+  const blob = new Blob([JSON.stringify(state.sessions || [], null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'ape-direct-history.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  setStatus('Exported ' + (state.sessions || []).length + ' sessions.');
+});
+
+on(importFileEl, 'change', function () {
+  const f = importFileEl.files && importFileEl.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    try {
+      const data = JSON.parse(String(reader.result));
+      if (!Array.isArray(data)) throw new Error('Not a history file.');
+      state.sessions = data;
+      saveSessions();
+      renderHistory();
+      setStatus('Imported ' + data.length + ' sessions.');
+    } catch (e) {
+      setStatus('Import failed: ' + (e && e.message ? e.message : 'bad file'));
+    }
+    importFileEl.value = '';
+  };
+  reader.readAsText(f);
+});
+
+on(clearAllBtnEl, 'click', function () {
+  if (!confirm('Delete all saved history and the current chat?')) return;
+  state.sessions = [];
+  state.chat = [];
+  state.current = null;
+  clearPanels();
+  while (chatThreadEl.firstChild) chatThreadEl.removeChild(chatThreadEl.firstChild);
+  collabBarEl.classList.add('hidden');
+  saveSessions();
+  renderHistory();
+  updateActionButtons();
+  setStatus('All saved history cleared. Your key setting was kept.');
+});
+
+let recognition = null;
+let listening = false;
+
+on(micBtnEl, 'click', function () {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    setStatus('Voice typing is not available in this browser. Tap the microphone on your keyboard instead.');
+    return;
+  }
+  if (listening && recognition) { recognition.stop(); return; }
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  const base = promptEl.value;
+  let finalText = '';
+  recognition.onresult = function (ev) {
+    let interim = '';
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const r = ev.results[i];
+      if (r.isFinal) finalText += r[0].transcript;
+      else interim += r[0].transcript;
+    }
+    promptEl.value = (base ? base + ' ' : '') + finalText + interim;
+    autoGrow();
+  };
+  recognition.onerror = function (ev) {
+    setStatus('Voice input error: ' + (ev.error || 'unknown') + '.');
+  };
+  recognition.onend = function () {
+    listening = false;
+    micBtnEl.textContent = micLabel;
+    micBtnEl.classList.remove('listening');
+    if (finalText) setStatus('Voice text added.');
+  };
+  try {
+    recognition.start();
+    listening = true;
+    micBtnEl.textContent = 'Listening...';
+    micBtnEl.classList.add('listening');
+    setStatus('Listening... tap Mic again to stop.');
+  } catch (e) {
+    listening = false;
+    micBtnEl.textContent = micLabel;
+    setStatus('Could not start voice input.');
+  }
+});
+
+on(stopBtnEl, 'click', function () {
+  if (state.controllers && state.controllers.forEach) {
+    state.controllers.forEach(function (c) { try { c.abort(); } catch (e) {} });
+    state.controllers.clear();
+  }
+  setStatus('Stopped.');
+});
+
+on(speakStopBtnEl, 'click', function () { stopSpeaking(); });
+on(sendBtnEl, 'click', function () { send(); });
+on(round2BtnEl, 'click', function () { round2(); });
+on(synthBtnEl, 'click', function () { synthesize(); });
+
+on(newChatBtnEl, 'click', function () {
+  state.chat = [];
+  while (chatThreadEl.firstChild) chatThreadEl.removeChild(chatThreadEl.firstChild);
+  setStatus('New chat started.');
+});
+
+on(historyBtnEl, 'click', function () {
+  historyPanelEl.classList.toggle('hidden');
+  if (!historyPanelEl.classList.contains('hidden')) renderHistory();
+});
+
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.addEventListener('click', function () { setMode(t.dataset.mode); });
+});
+
+on(promptEl, 'keydown', function (e) {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    send();
+  }
+});
+on(promptEl, 'input', autoGrow);
+
+try {
+  loadSettings();
+  loadSessions();
+  renderHistory();
+  setMode('all');
+  if (state.key) setStatus('Ready. ' + checkedModels().length + ' models checked.');
+  else setStatus('Paste your Apinex key in Settings to start.');
+} catch (e) {
+  setStatus('Startup issue: ' + (e && e.message ? e.message : 'unknown'));
+}
+
+</script>
+</body>
+</html>
