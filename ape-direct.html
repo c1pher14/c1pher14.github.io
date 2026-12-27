@@ -137,6 +137,7 @@ background:rgba(13,17,23,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter
 </div>
 
 <div id="historyBar" class="bar">
+<button id="newTopicBtn">New topic</button>
 <button id="historyBtn">History</button>
 </div>
 
@@ -151,7 +152,7 @@ background:rgba(13,17,23,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter
 </section>
 
 <footer id="promptBar">
-<textarea id="prompt" rows="2" placeholder="Ask the models..."></textarea>
+<textarea id="prompt" rows="2" placeholder="Ask the models... follow-ups remember this thread"></textarea>
 <div class="prompt-btns">
 <button id="micBtn" aria-label="Dictate">🎙</button>
 <button id="speakStopBtn" class="hidden">Stop voice</button>
@@ -710,15 +711,41 @@ async function sendSingle(text) {
 }
 
 async function sendPanels(text, mode) {
-  clearPanels();
   const models = checkedModels();
+  const prev = state.current;
+  const isFollowUp = !!(prev && prev.mode === mode && prev.answers && prev.answers.some(function (a) { return a.text; }));
+  const priorTurns = isFollowUp
+    ? (prev.turns && prev.turns.length ? prev.turns : [{ prompt: prev.prompt, answers: prev.answers }])
+    : [];
   const entries = models.map(function (m) {
     return { model: m.id, label: m.label, text: '', error: null };
   });
-  state.current = { mode: mode, time: Date.now(), prompt: text, answers: entries, round2: [], synthesis: null };
+  if (isFollowUp) {
+    prev.answers = entries;
+    prev.round2 = [];
+    prev.synthesis = null;
+    prev.turns = priorTurns.concat([{ prompt: text, answers: entries }]);
+    const banner = makePanel('You — follow-up');
+    banner.body.textContent = text;
+    banner.statusEl.textContent = '';
+    panelsEl.appendChild(banner.root);
+  } else {
+    clearPanels();
+    state.current = { mode: mode, time: Date.now(), prompt: text, answers: entries, round2: [], synthesis: null, turns: [{ prompt: text, answers: entries }] };
+  }
   collabBarEl.classList.toggle('hidden', mode !== 'collab');
   updateActionButtons();
-  const messages = buildMessages(text);
+  const sys = sysPromptEl.value.trim();
+  function messagesFor(m) {
+    const msgs = sys ? [{ role: 'system', content: sys }] : [];
+    priorTurns.forEach(function (turn) {
+      msgs.push({ role: 'user', content: turn.prompt });
+      const own = (turn.answers || []).filter(function (a) { return a.model === m.id && a.text; })[0];
+      if (own) msgs.push({ role: 'assistant', content: own.text });
+    });
+    msgs.push({ role: 'user', content: text });
+    return msgs;
+  }
   let done = 0;
   setStatus('Asking ' + models.length + ' models...');
   const tasks = models.map(function (m, i) {
@@ -727,7 +754,7 @@ async function sendPanels(text, mode) {
     panel.onRetry = async function () {
       setBusy(true);
       try {
-        const t = await runPanel(panel, m, buildMessages(text));
+        const t = await runPanel(panel, m, messagesFor(m));
         entries[i].text = t;
         entries[i].error = null;
       } catch (e) {
@@ -738,7 +765,7 @@ async function sendPanels(text, mode) {
         setBusy(false);
       }
     };
-    return runPanel(panel, m, messages).then(function (t) {
+    return runPanel(panel, m, messagesFor(m)).then(function (t) {
       entries[i].text = t;
       entries[i].error = null;
       done++;
@@ -1004,6 +1031,14 @@ on(newChatBtnEl, 'click', function () {
   state.chat = [];
   while (chatThreadEl.firstChild) chatThreadEl.removeChild(chatThreadEl.firstChild);
   setStatus('New chat started.');
+});
+
+on($('newTopicBtn'), 'click', function () {
+  state.current = null;
+  clearPanels();
+  collabBarEl.classList.add('hidden');
+  updateActionButtons();
+  setStatus('New topic. The next send starts fresh.');
 });
 
 on(historyBtnEl, 'click', function () {
