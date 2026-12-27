@@ -216,6 +216,12 @@ header#topbar{
 .chat-delete{min-width:36px;min-height:36px;font-size:16px;color:var(--text-dim)}
 #statusBar.error{color:#f87171}
 .panel.error .panel-body{color:#f87171}
+#attachBtn svg,#micBtn svg,#sendBtn svg,#stopBtn svg{width:20px;height:20px}
+#modelBtn svg{width:16px;height:16px;flex-shrink:0}
+#modelPicker{position:relative}
+.model-option{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:13.5px;cursor:pointer;min-height:44px}
+.model-option:hover{background:var(--surface-2)}
+.model-option input{width:18px;height:18px;accent-color:var(--accent);flex-shrink:0}
 </style>
 </head>
 <body>
@@ -277,15 +283,15 @@ header#topbar{
     <div id="composerWrap">
       <div id="attachRow"></div>
       <div id="composer">
-        <button id="attachBtn" class="btn" aria-label="Attach files">&#128206;</button>
+        <button id="attachBtn" class="btn" aria-label="Attach files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
         <textarea id="prompt" placeholder="Message Ape Direct..." rows="1" aria-label="Prompt"></textarea>
-        <button id="micBtn" class="btn btn-icon" aria-label="Microphone" title="Mic"><svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M12 19a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"/></svg></button>
+        <button id="micBtn" class="btn btn-icon" aria-label="Microphone" title="Mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
         <div id="modelPicker">
-          <button id="modelBtn" class="btn" aria-haspopup="listbox" aria-expanded="false">Model <span>&#9660;</span></button>
+          <button id="modelBtn" class="btn" aria-haspopup="listbox" aria-expanded="false"><span id="modelBtnLabel">Model</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <div id="modelMenu" role="listbox" aria-label="Models"></div>
         </div>
-        <button id="sendBtn" class="btn" aria-label="Send">&#9654;</button>
-        <button id="stopBtn" class="btn btn-icon" aria-label="Stop" title="Stop">&#10006;</button>
+        <button id="sendBtn" class="btn" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button>
+        <button id="stopBtn" class="btn btn-icon" aria-label="Stop" title="Stop"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
       </div>
       <input id="fileInput" type="file" multiple hidden>
 
@@ -337,7 +343,7 @@ window.AD = {
     activeWorkspace: null,
     runId: null,
     runTimer: null,
-    singleModel: ''
+    singleModel: 'free/deepseek-v4-pro-0813'
   },
   els: {},
   $: function(selector, root = document) {
@@ -707,25 +713,29 @@ window.AD = {
     renderMenu();
     this.updateModelButton = () => {
       const checked = this.checkedModels();
+      const lbl = this.$('#modelBtnLabel') || modelBtn;
       if (this.state.mode === 'single' && this.state.singleModel) {
-        modelBtn.textContent = this.modelLabel(this.state.singleModel);
+        lbl.textContent = this.modelLabel(this.state.singleModel);
       } else if (checked.length === 1) {
-        modelBtn.textContent = this.modelLabel(checked[0]);
+        lbl.textContent = this.modelLabel(checked[0]);
       } else if (checked.length > 1) {
-        modelBtn.textContent = checked.length + ' models';
+        lbl.textContent = checked.length + ' models';
       } else {
-        modelBtn.textContent = 'No model';
+        lbl.textContent = 'No model';
       }
     };
     modelBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      modelMenu.hidden = !modelMenu.hidden;
+      const open = modelMenu.classList.toggle('open');
+      modelBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     document.addEventListener('click', (e) => {
       if (!modelMenu.contains(e.target) && !modelBtn.contains(e.target)) {
-        modelMenu.hidden = true;
+        modelMenu.classList.remove('open');
+        modelBtn.setAttribute('aria-expanded', 'false');
       }
     });
+    this.updateModelButton();
   },
   init: function() {
     const run = () => {
