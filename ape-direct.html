@@ -436,9 +436,9 @@ window.AD = {
     const remember = this.$('#rememberKey');
     const storage = remember && remember.checked ? localStorage : sessionStorage;
     const data = {
-      key: this.$('#keyInput').value,
-      bridgeUrl: this.$('#bridgeUrl').value,
-      bridgeToken: this.$('#bridgeToken').value,
+      key: this.$('#keyInput').value.trim(),
+      bridgeUrl: this.$('#bridgeUrl').value.trim(),
+      bridgeToken: this.$('#bridgeToken').value.trim(),
       sysPrompt: this.$('#sysPrompt').value,
       temp: this.$('#tempRange').value,
       maxTokens: this.$('#maxTokens').value,
@@ -894,7 +894,7 @@ window.AD = {
       const testKeyBtn = this.$('#testKeyBtn');
       if (testKeyBtn) testKeyBtn.addEventListener('click', async () => {
         try {
-          const base = (bridgeUrl && bridgeUrl.value) || 'https://api.apinex.bond/v1';
+          const base = 'https://api.apinex.bond/v1'; this.saveSettings();
           const headers = {};
           if (keyInput && keyInput.value) headers.Authorization = 'Bearer ' + keyInput.value;
           const resp = await fetch(base + '/models', { headers });
