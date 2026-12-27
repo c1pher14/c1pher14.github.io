@@ -166,7 +166,7 @@ input,textarea,select{font:inherit;color:var(--text)}
 #collabBar{max-width:var(--col);margin:10px auto 0;display:flex;gap:8px;flex-wrap:wrap}
 #collabBar button,#collabBar select{min-height:40px;padding:9px 15px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--border-strong);background:var(--surface);color:var(--text)}
 #collabBar button:hover{border-color:var(--accent)}
-#statusBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom,0));z-index:90;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:999px;background:var(--surface-3);border:1px solid var(--border-strong);font-size:13.5px;font-weight:550;box-shadow:var(--shadow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#statusBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom,0));z-index:90;max-width:calc(100vw - 32px);padding:11px 18px;border-radius:999px;background:var(--surface-3);border:1px solid var(--border-strong);font-size:13.5px;font-weight:550;box-shadow:var(--shadow);text-align:center;line-height:1.4}
 #statusBar.error{color:var(--danger);border-color:rgba(248,113,113,.45)}
 #settingsModal{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 @media(min-width:640px){#settingsModal{align-items:center;padding:24px}}
@@ -814,6 +814,7 @@ window.AD = {
       } else {
         lbl.textContent = 'No model';
       }
+      modelBtn.title = lbl.textContent;
     };
     modelBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -927,6 +928,7 @@ window.AD = {
             const d = JSON.parse(ev.target.result);
             if (Array.isArray(d.chats)) this.state.chats = d.chats.filter(x => x && x.id && Array.isArray(x.messages));
             if (d.workspaces) this.state.workspaces = d.workspaces;
+            this.state.activeChatId = this.state.chats.length ? this.state.chats[0].id : null;
             this.saveChats();
             this.renderSidebar();
             this.renderThread();
@@ -1079,7 +1081,7 @@ if (document.readyState === 'loading') {
   function acc(prev, t) { if (typeof t !== 'string') return prev; return t.indexOf(prev) === 0 ? t : prev + t; }
 
   async function runSingle(chat, content) {
-    var modelId = chat.model || AD.checkedModels()[0] || (S.models[0] && S.models[0].id);
+    var modelId = S.singleModel || chat.model || AD.checkedModels()[0] || (S.models[0] && S.models[0].id);
     if (!modelId) { AD.setStatus('No model selected', true); return; }
     chat.model = modelId;
     var thread = q('thread');
@@ -1090,7 +1092,12 @@ if (document.readyState === 'loading') {
     scrollDown();
     chat.messages.push({ role: 'user', content: content.text });
     if (!chat.title || !chat.title.trim() || chat.title === 'New chat') chat.title = content.text.slice(0, 48) || 'New chat';
-    var msgs = withParts(AD.buildMessages(content.text), content.parts);
+    var hist = (chat.messages || []).slice(0, -1).filter(function (m) { return m.role === 'user' || m.role === 'assistant'; })
+      .map(function (m) { return { role: m.role, content: m.content }; });
+    var base = AD.buildMessages(content.text);
+    var sys = base.filter(function (m) { return m.role === 'system'; });
+    var cur = base.filter(function (m) { return m.role !== 'system'; });
+    var msgs = withParts(sys.concat(hist, cur), content.parts);
     var ctrl = new AbortController();
     S.controllers.set('single', ctrl);
     var buf = '';
@@ -1111,7 +1118,7 @@ if (document.readyState === 'loading') {
   async function runPanels(chat, content) {
     var ids = AD.checkedModels();
     if (!ids.length) { AD.setStatus('Select at least one model', true); return; }
-    chat.panels = chat.panels || [];
+    chat.panels = [];
     chat.turns = chat.turns || [];
     var turn = { prompt: content.text, answers: {} };
     chat.turns.push(turn);
@@ -1132,12 +1139,12 @@ if (document.readyState === 'loading') {
           var final = (typeof txt === 'string' && txt) ? txt : buf;
           e.body.textContent = final;
           turn.answers[id] = final;
-          chat.panels.push({ label: AD.modelLabel(id), text: final, error: false });
+          chat.panels.push({ label: AD.modelLabel(id), modelId: id, text: final, error: false });
         })
         .catch(function (err) {
           var m = (err && err.message) || 'Error';
           e.body.textContent = m;
-          chat.panels.push({ label: AD.modelLabel(id), text: m, error: true });
+          chat.panels.push({ label: AD.modelLabel(id), modelId: id, text: m, error: true });
         })
         .finally(function () { S.controllers.delete(id); });
     });
@@ -1170,7 +1177,7 @@ if (document.readyState === 'loading') {
 
   async function round2() {
     var chat = activeChat(); if (!chat || S.busy) return;
-    var ok = (chat.panels || []).filter(function (p) { return !p.error; });
+    var ok = (chat.panels || []).filter(function (p) { return !p.error && p.modelId && p.label.indexOf('(revised)') === -1; });
     if (ok.length < 2) { AD.setStatus('Need at least two answers', true); return; }
     var wrap = q('panels'); if (!wrap) return;
     setBusy(true);
@@ -1185,10 +1192,10 @@ if (document.readyState === 'loading') {
       var ctrl = new AbortController();
       S.controllers.set('r2:' + pn.label, ctrl);
       var buf = '';
-      return AD.streamChat(modelIdForLabel(pn.label), AD.buildMessages(prompt), function (t) {
+      return AD.streamChat(pn.modelId || modelIdForLabel(pn.label), AD.buildMessages(prompt), function (t) {
         buf = acc(buf, t); e.body.textContent = buf; scrollDown();
       }, ctrl.signal).then(function (txt) {
-        chat.panels.push({ label: pn.label + ' (revised)', text: (typeof txt === 'string' && txt) ? txt : buf, error: false });
+        chat.panels.push({ label: pn.label + ' (revised)', modelId: pn.modelId, text: (typeof txt === 'string' && txt) ? txt : buf, error: false });
       }).catch(function (err) {
         chat.panels.push({ label: pn.label + ' (revised)', text: (err && err.message) || 'Error', error: true });
       }).finally(function () { S.controllers.delete('r2:' + pn.label); });
