@@ -213,6 +213,9 @@ header#topbar{
 /* Utilities */
 .hidden{display:none !important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.chat-delete{min-width:36px;min-height:36px;font-size:16px;color:var(--text-dim)}
+#statusBar.error{color:#f87171}
+.panel.error .panel-body{color:#f87171}
 </style>
 </head>
 <body>
@@ -360,7 +363,7 @@ window.AD = {
     bar.textContent = msg;
     bar.classList.toggle('error', err);
     bar.classList.remove('hidden');
-    setTimeout(() => bar.classList.add('hidden'), 3000);
+    clearTimeout(this._statusTimer); this._statusTimer = setTimeout(() => bar.classList.add('hidden'), 4000);
   },
   saveSettings: function() {
     const remember = this.$('#rememberKey');
@@ -379,7 +382,7 @@ window.AD = {
     this.state.temp = data.temp; this.state.maxTokens = data.maxTokens;
     try {
       storage.setItem('ad2.settings', JSON.stringify(data));
-      this.setStatus('Settings saved'); this.refreshLimits();
+      this.setStatus('Settings saved'); this.refreshLimits(true);
     } catch (e) {
       this.setStatus('Save failed', true);
     }
@@ -390,8 +393,8 @@ window.AD = {
     try {
       const ls = localStorage.getItem('ad2.settings');
       const ss = sessionStorage.getItem('ad2.settings');
-      if (ls) data = JSON.parse(ls);
-      if (ss) data = Object.assign({}, data, JSON.parse(ss));
+      const raw = ss || ls;
+      if (raw) data = JSON.parse(raw);
     } catch (e) {}
     const keyInput = this.$('#keyInput');
     const bridgeUrlInput = this.$('#bridgeUrl');
@@ -547,7 +550,10 @@ window.AD = {
     this.state.requestTimes.push(now);
     this.refreshLimits();
   },
-  refreshLimits: async function() {
+  refreshLimits: async function(force) {
+    const nowMs = Date.now();
+    if (!force && this._limitsAt && nowMs - this._limitsAt < 10000) return;
+    this._limitsAt = nowMs;
     const tokensEl = this.$('#limitsTokens');
     const rpmEl = this.$('#limitsRpm');
     if (!this.state.key) {
@@ -818,7 +824,7 @@ window.AD = {
         reader.onload = (ev) => {
           try {
             const d = JSON.parse(ev.target.result);
-            if (d.chats) this.state.chats = d.chats;
+            if (Array.isArray(d.chats)) this.state.chats = d.chats.filter(x => x && x.id && Array.isArray(x.messages));
             if (d.workspaces) this.state.workspaces = d.workspaces;
             this.saveChats();
             this.renderSidebar();
@@ -956,7 +962,7 @@ if (document.readyState === 'loading') {
   function withParts(msgs, parts) {
     if (!parts) return msgs;
     var last = msgs[msgs.length - 1];
-    if (last && last.role === 'user') last.content = parts;
+    if (last && last.role === 'user') msgs[msgs.length - 1] = { role: 'user', content: parts };
     return msgs;
   }
   function buildContent(text) {
@@ -1196,6 +1202,7 @@ if (document.readyState === 'loading') {
     var list = Array.prototype.slice.call(files || []);
     for (var i = 0; i < list.length; i++) {
       var f = list[i];
+      if (f.size > 200 * 1024 * 1024) { AD.setStatus(f.name + ' is too large (200MB cap)', true); continue; }
       try {
         if (f.type.indexOf('image/') === 0) {
           S.attachments.push({ kind: 'image', name: f.name, dataUrl: await downscale(await readDataUrl(f)) });
